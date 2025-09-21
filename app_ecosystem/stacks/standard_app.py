@@ -11,6 +11,7 @@ from app_ecosystem.constructs.app_specific.compute import AppSpecificComputeCons
 from app_ecosystem.constructs.app_specific.networking import (
     AppSpecificNetworkingConstruct,
 )
+from .validation import validate_ecs_task_config
 
 
 class StandardAppStack(Stack):
@@ -23,6 +24,7 @@ class StandardAppStack(Stack):
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
+        validate_ecs_task_config(app_config)
 
         self.app_config = app_config
 
