@@ -20,6 +20,7 @@ class AppSpecificComputeConstruct(Construct):
 
         self.app_config = app_config
 
+        # Create Fargate Task Definition as before
         self.ecs_task_definition = ecs.FargateTaskDefinition(
             self,
             f"{self.app_config['name'].title()}ECSTaskDefinition",
@@ -27,22 +28,32 @@ class AppSpecificComputeConstruct(Construct):
             cpu=self.app_config["total_task_cpu"],
         )
 
-        self.ecs_task_definition.add_container(
-            f"{self.app_config['name'].title()}ECSTaskContainer",
-            image=ecs.ContainerImage.from_registry(
-                self.app_config["backend_docker_image"]
-            ),
-            logging=ecs.LogDrivers.aws_logs(stream_prefix=self.app_config["name"]),
-            port_mappings=[
-                ecs.PortMapping(container_port=common_infra.networking.ecs_task_port)
-            ],
-            secrets={
-                "DB_CREDS": ecs.Secret.from_secrets_manager(
-                    common_infra.storage.db_creds_secret  # Creds to allow app backends to access RDS cluster
-                ),
-            },
-        )
+        # -----------------------------
+        # UPDATED: Support multiple containers per app
+        # -----------------------------
+        self.ecs_containers = []
+        base_port = common_infra.networking.ecs_task_port
 
+        for i, container_cfg in enumerate(self.app_config["containers"]):
+            port = base_port + i  # Incremental port assignment
+
+            container = self.ecs_task_definition.add_container(
+                container_cfg["container_name"].title(),  # Updated: container name from containers list
+                image=ecs.ContainerImage.from_registry(container_cfg["docker_image"]),  # Updated: image from containers list
+                logging=ecs.LogDrivers.aws_logs(stream_prefix=self.app_config["name"]),
+                port_mappings=[ecs.PortMapping(container_port=port)],  # Updated: port mapping per container
+                secrets={
+                    "DB_CREDS": ecs.Secret.from_secrets_manager(
+                        common_infra.storage.db_creds_secret
+                    ),
+                },
+            )
+            self.ecs_containers.append(container)
+        # -----------------------------
+        # END UPDATED
+        # -----------------------------
+
+        # Create the ECS Fargate Service as before
         self.ecs_service = ecs.FargateService(
             self,
             f"{self.app_config['name'].title()}ECSService",

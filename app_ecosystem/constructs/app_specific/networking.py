@@ -5,6 +5,7 @@ from aws_cdk import (
     aws_route53 as route53,
     aws_route53_targets as route53_targets,
 )
+#from aws_cdk.aws_elasticloadbalancingv2_targets import EcsTarget  # UPDATED
 from constructs import Construct
 
 from app_ecosystem.stacks.common_infra import CommonInfraStack
@@ -42,7 +43,14 @@ class AppSpecificNetworkingConstruct(Construct):
             vpc=common_infra.networking.vpc,
             port=common_infra.networking.ecs_task_port,
         )
+
+        # -----------------------------
+        # UPDATED: register only the primary container with ALB
+        # -----------------------------
         self.ecs_target_group.add_target(app_compute.ecs_service)
+        # -----------------------------
+        # END UPDATED
+        # -----------------------------
 
         # Add backend ECS traffic rule to common ALB listener
         self.ecs_listener_rule = self.add_listener_rule(
@@ -92,7 +100,7 @@ class AppSpecificNetworkingConstruct(Construct):
             self.app_config["alb_priority_band"]
         )
 
-        # Build conidtions list dynamically
+        # Build conditions list dynamically
         conditions = [elbv2.ListenerCondition.host_headers(values=[host_header])]
         if path_pattern:
             conditions.append(

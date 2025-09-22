@@ -1,0 +1,23 @@
+$ jq '
+  .Resources
+  | to_entries[]
+  | select(.value.Type=="AWS::ECS::TaskDefinition")
+  | .value.Properties.ContainerDefinitions[]
+  | {Name, Port: (.PortMappings[]?.ContainerPort)}
+' cdk.out/*Stack.template.json
+{
+  "Name": "Daedalus-Backend",
+  "Port": 8000
+}
+{
+  "Name": "Icarus-Backend",
+  "Port": 8000
+}
+{
+  "Name": "Icarus-Otel-Collector",
+  "Port": 8001
+}
+{
+  "Name": "Theseus-Backend",
+  "Port": 8000
+}
