@@ -1,0 +1,226 @@
+$ jq '.Resources | to_entries[] | select(.value.Type=="AWS::EC2::SecurityGroupIngress")' cdk.out/CommonInfraStack.template.json
+{
+  "key": "CommonNetworkingDatabaseSecurityGroupfromCommonInfraStackCommonNetworkingECSSecurityGroup68FCD63B54324CD0FB48",
+  "value": {
+    "Type": "AWS::EC2::SecurityGroupIngress",
+    "Properties": {
+      "Description": "Allow ECS tasks to connect to RDS database",
+      "FromPort": 5432,
+      "GroupId": {
+        "Fn::GetAtt": [
+          "CommonNetworkingDatabaseSecurityGroupFCDA4575",
+          "GroupId"
+        ]
+      },
+      "IpProtocol": "tcp",
+      "SourceSecurityGroupId": {
+        "Fn::GetAtt": [
+          "CommonNetworkingECSSecurityGroup1D2728F8",
+          "GroupId"
+        ]
+      },
+      "ToPort": 5432
+    },
+    "Metadata": {
+      "aws:cdk:path": "CommonInfraStack/CommonNetworking/DatabaseSecurityGroup/from CommonInfraStackCommonNetworkingECSSecurityGroup68FCD63B:5432"
+    }
+  }
+}
+{
+  "key": "CommonNetworkingECSSecurityGroupfromCommonInfraStackCommonNetworkingALBSecurityGroup999A4FF680008754A6B0",
+  "value": {
+    "Type": "AWS::EC2::SecurityGroupIngress",
+    "Properties": {
+      "Description": "Allow ALB to forward traffic to ECS tasks",
+      "FromPort": 8000,
+      "GroupId": {
+        "Fn::GetAtt": [
+          "CommonNetworkingECSSecurityGroup1D2728F8",
+          "GroupId"
+        ]
+      },
+      "IpProtocol": "tcp",
+      "SourceSecurityGroupId": {
+        "Fn::GetAtt": [
+          "CommonNetworkingALBSecurityGroupFCA89175",
+          "GroupId"
+        ]
+      },
+      "ToPort": 8000
+    },
+    "Metadata": {
+      "aws:cdk:path": "CommonInfraStack/CommonNetworking/ECSSecurityGroup/from CommonInfraStackCommonNetworkingALBSecurityGroup999A4FF6:8000"
+    }
+  }
+}
+{
+  "key": "ValkeySecurityGroupfromCommonInfraStackCommonNetworkingECSSecurityGroup68FCD63B63796C19537A",
+  "value": {
+    "Type": "AWS::EC2::SecurityGroupIngress",
+    "Properties": {
+      "Description": "Allow ECS tasks to connect to Valkey cache",
+      "FromPort": 6379,
+      "GroupId": {
+        "Fn::GetAtt": [
+          "ValkeySecurityGroupEB99D3E4",
+          "GroupId"
+        ]
+      },
+      "IpProtocol": "tcp",
+      "SourceSecurityGroupId": {
+        "Fn::GetAtt": [
+          "CommonNetworkingECSSecurityGroup1D2728F8",
+          "GroupId"
+        ]
+      },
+      "ToPort": 6379
+    },
+    "Metadata": {
+      "aws:cdk:path": "CommonInfraStack/ValkeySecurityGroup/from CommonInfraStackCommonNetworkingECSSecurityGroup68FCD63B:6379"
+    }
+  }
+}
+(.venv) 
+61406@LenovoX MINGW64 /c/myleno/projects/cdk-tech-test (exercise-3)
+$ jq '.Resources.ValkeyCluster.Properties.SubnetIds' cdk.out/CommonInfraStack.template.json
+[
+  {
+    "Ref": "CommonNetworkingVpcCoreSubnet1SubnetB56056F2"
+  },
+  {
+    "Ref": "CommonNetworkingVpcCoreSubnet2Subnet1D55B811"
+  }
+]
+(.venv) 
+61406@LenovoX MINGW64 /c/myleno/projects/cdk-tech-test (exercise-3)
+$ jq '.Resources | to_entries[] | select(.value.Type=="AWS::EC2::SecurityGroup")' cdk.out/CommonInfraStack.template.json
+{
+  "key": "CommonNetworkingALBSecurityGroupFCA89175",
+  "value": {
+    "Type": "AWS::EC2::SecurityGroup",
+    "Properties": {
+      "GroupDescription": "Security group for Application Load Balancer",
+      "SecurityGroupEgress": [
+        {
+          "CidrIp": "10.128.0.1/32",
+          "Description": "Allow ALB to access S3 VPC endpoint IP 10.128.0.1",
+          "FromPort": 443,
+          "IpProtocol": "tcp",
+          "ToPort": 443
+        },
+        {
+          "CidrIp": "10.128.1.1/32",
+          "Description": "Allow ALB to access S3 VPC endpoint IP 10.128.1.1",
+          "FromPort": 443,
+          "IpProtocol": "tcp",
+          "ToPort": 443
+        },
+        {
+          "CidrIp": "0.0.0.0/0",
+          "Description": "Allow to IdP endpoint",
+          "FromPort": 443,
+          "IpProtocol": "tcp",
+          "ToPort": 443
+        }
+      ],
+      "SecurityGroupIngress": [
+        {
+          "CidrIp": "10.0.0.0/16",
+          "Description": "Allow inbound VPN traffic to ALB",
+          "FromPort": 443,
+          "IpProtocol": "tcp",
+          "ToPort": 443
+        }
+      ],
+      "VpcId": {
+        "Ref": "CommonNetworkingVpcD4CF375C"
+      }
+    },
+    "Metadata": {
+      "aws:cdk:path": "CommonInfraStack/CommonNetworking/ALBSecurityGroup/Resource"
+    }
+  }
+}
+{
+  "key": "CommonNetworkingDatabaseSecurityGroupFCDA4575",
+  "value": {
+    "Type": "AWS::EC2::SecurityGroup",
+    "Properties": {
+      "GroupDescription": "Security group for RDS database",
+      "SecurityGroupEgress": [
+        {
+          "CidrIp": "255.255.255.255/32",
+          "Description": "Disallow all traffic",
+          "FromPort": 252,
+          "IpProtocol": "icmp",
+          "ToPort": 86
+        }
+      ],
+      "VpcId": {
+        "Ref": "CommonNetworkingVpcD4CF375C"
+      }
+    },
+    "Metadata": {
+      "aws:cdk:path": "CommonInfraStack/CommonNetworking/DatabaseSecurityGroup/Resource"
+    }
+  }
+}
+{
+  "key": "CommonNetworkingECSSecurityGroup1D2728F8",
+  "value": {
+    "Type": "AWS::EC2::SecurityGroup",
+    "Properties": {
+      "GroupDescription": "Security group for ECS tasks",
+      "VpcId": {
+        "Ref": "CommonNetworkingVpcD4CF375C"
+      }
+    },
+    "Metadata": {
+      "aws:cdk:path": "CommonInfraStack/CommonNetworking/ECSSecurityGroup/Resource"
+    }
+  }
+}
+{
+  "key": "ValkeySecurityGroupEB99D3E4",
+  "value": {
+    "Type": "AWS::EC2::SecurityGroup",
+    "Properties": {
+      "GroupDescription": "Security group for Valkey serverless cache",
+      "SecurityGroupEgress": [
+        {
+          "CidrIp": "0.0.0.0/0",
+          "Description": "Allow all outbound traffic by default",
+          "IpProtocol": "-1"
+        }
+      ],
+      "VpcId": {
+        "Ref": "CommonNetworkingVpcD4CF375C"
+      }
+    },
+    "Metadata": {
+      "aws:cdk:path": "CommonInfraStack/ValkeySecurityGroup/Resource"
+    }
+  }
+}
+
+
+61406@LenovoX MINGW64 /c/myleno/projects/cdk-tech-test (exercise-3)
+$ cdk list
+CommonInfraStack
+DaedalusStack
+IcarusStack
+TheseusStack
+(.venv) 
+61406@LenovoX MINGW64 /c/myleno/projects/cdk-tech-test (exercise-3)
+$ jq '.Resources
+    | to_entries[]
+    | select(.value.Type=="AWS::ECS::TaskDefinition")
+    | .value.Properties.ContainerDefinitions[]
+    | .Environment[] 
+    | select(.Name=="VALKEY_ENDPOINT")' cdk.out/DaedalusStack.template.json
+{
+  "Name": "VALKEY_ENDPOINT",
+  "Value": {
+    "Fn::ImportValue": "CommonInfraStack:ExportsOutputFnGetAttValkeyClusterReaderEndpointAddressCBFBD95D"
+  }
+}

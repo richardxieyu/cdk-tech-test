@@ -24,6 +24,11 @@ class CommonNetworkingConstruct(Construct):
         self.s3_vpc_endpoint_id = network_config["s3_vpc_endpoint_id"]
 
         self.vpc = self.create_vpc()
+        
+        # Expose private subnets for other stacks
+        self.private_subnets = self.vpc.select_subnets(
+            subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS
+        ).subnets
 
         self.hosted_zone = route53.PrivateHostedZone(
             self,

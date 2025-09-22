@@ -26,6 +26,9 @@ class StandardAppStack(Stack):
 
         self.app_config = app_config
 
+        # ----------------------------
+        # App-specific constructs
+        # ----------------------------
         self.auth = AppSpecificAuthConstruct(
             self,
             f"{self.app_config['name'].title()}AppAuth",
@@ -39,11 +42,15 @@ class StandardAppStack(Stack):
             app_config=self.app_config,
         )
 
+        # Pass Valkey endpoint to ECS tasks as environment variable
         self.compute = AppSpecificComputeConstruct(
             self,
             f"{self.app_config['name'].title()}AppCompute",
             common_infra=common_infra,
             app_config=self.app_config,
+            extra_env={
+                "VALKEY_ENDPOINT": common_infra.valkey_endpoint
+            }
         )
 
         self.networking = AppSpecificNetworkingConstruct(

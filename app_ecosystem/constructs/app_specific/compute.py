@@ -14,6 +14,7 @@ class AppSpecificComputeConstruct(Construct):
         id: str,
         common_infra: CommonInfraStack,
         app_config: dict,
+        extra_env: dict = None, 
         **kwargs,
     ) -> None:
         super().__init__(scope, id, **kwargs)
@@ -40,6 +41,10 @@ class AppSpecificComputeConstruct(Construct):
             container = self.ecs_task_definition.add_container(
                 container_cfg["container_name"].title(),  # Updated: container name from containers list
                 image=ecs.ContainerImage.from_registry(container_cfg["docker_image"]),  # Updated: image from containers list
+                environment={
+                    "SOME_EXISTING_ENV": "value",
+                    **(extra_env or {})
+                },
                 logging=ecs.LogDrivers.aws_logs(stream_prefix=self.app_config["name"]),
                 port_mappings=[ecs.PortMapping(container_port=port)],  # Updated: port mapping per container
                 secrets={
